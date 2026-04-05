@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm create:*)",
+      "Bash(npm install:*)",
+      "Bash(npm run:*)",
+      "Bash(npx n8n:*)",
+      "Bash(n8n --version)",
+      "Bash(docker --version)",
+      "Bash(docker run:*)",
+      "Bash(gh auth:*)"
+    ]
+  }
+}

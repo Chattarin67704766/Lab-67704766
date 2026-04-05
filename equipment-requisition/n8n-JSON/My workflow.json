@@ -1,0 +1,119 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1G5_uXBIjHi_afVBQbduZyz8qI_RwE2J3kEB3lGcFT5Q",
+          "mode": "list",
+          "cachedResultName": "แบบฟอร์มเบิกอุปกรณ์",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G5_uXBIjHi_afVBQbduZyz8qI_RwE2J3kEB3lGcFT5Q/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 375995973,
+          "mode": "list",
+          "cachedResultName": "การตอบแบบฟอร์ม 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G5_uXBIjHi_afVBQbduZyz8qI_RwE2J3kEB3lGcFT5Q/edit#gid=375995973"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "893b7d86-9195-4847-aa77-a0813dbfc65d",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "5QFfAyCqLsJjRw8O",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst output = [];\n\nfor (const item of items) {\n  const data = item.json;\n  \n  var name = '';\n  var department = '';\n  var equipment = '';\n  var quantity = '';\n  var date = '';\n  \n  for (const key of Object.keys(data)) {\n    const k = key.trim();\n    if (k.includes('นามสกุล')) name = data[key];\n    if (k.includes('แผนก')) department = data[key];\n    if (k.includes('อุปกรณ์')) equipment = data[key];\n    if (k.includes('จำนวน')) quantity = data[key];\n    if (k.includes('วันที่')) date = data[key];\n  }\n  \n  const emailBody = '<h2>แจ้งเตือนการเบิกอุปกรณ์ใหม่</h2>' +\n    '<table border=\"1\" cellpadding=\"8\" cellspacing=\"0\" style=\"border-collapse: collapse;\">' +\n    '<tr><th style=\"background-color: #4CAF50; color: white;\">รายการ</th><th style=\"background-color: #4CAF50; color: white;\">รายละเอียด</th></tr>' +\n    '<tr><td><strong>ชื่อ-นามสกุล</strong></td><td>' + name + '</td></tr>' +\n    '<tr><td><strong>แผนก</strong></td><td>' + department + '</td></tr>' +\n    '<tr><td><strong>อุปกรณ์</strong></td><td>' + equipment + '</td></tr>' +\n    '<tr><td><strong>จำนวน</strong></td><td>' + quantity + '</td></tr>' +\n    '<tr><td><strong>วันที่เบิก</strong></td><td>' + date + '</td></tr>' +\n    '</table>' +\n    '<p>ระบบแจ้งเตือนอัตโนมัติ โดย n8n</p>';\n  \n  output.push({\n    json: {\n      subject: 'แจ้งเตือนการเบิกอุปกรณ์ - ' + name + ' (' + department + ')',\n      body: emailBody\n    }\n  });\n}\n\nreturn output;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "37a8e5fb-9e30-4ea3-a249-e1db69a4098e",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "sendTo": "Chainnx04@gmail.com",
+        "subject": "={{ $json.subject }}",
+        "message": "={{ $json.body }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "20755752-9823-4f64-a460-6fb4d2afa084",
+      "name": "Send a message",
+      "webhookId": "b379cebb-0cca-4e4c-911c-badf3918a909",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "jftETuQPMkEgnSM1",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "1800d621-0e93-493a-a5d8-44d3360af3bf",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c44164fd2f99622bbc53b3ae198519984cd563b795d785040568f68f645483c1"
+  },
+  "id": "wZk9sSqZgcRRqot3",
+  "tags": []
+}

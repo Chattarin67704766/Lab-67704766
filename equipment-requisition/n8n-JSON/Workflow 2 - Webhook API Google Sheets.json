@@ -1,0 +1,138 @@
+{
+  "name": "Workflow 2 - Webhook API Google Sheets",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "equipment-requisition",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -336,
+        -16
+      ],
+      "id": "a112b0ae-c61a-4955-948d-e60d18bb2283",
+      "name": "Webhook",
+      "webhookId": "dbc375b3-70e7-40df-a3e0-75947cc011e7"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1G5_uXBIjHi_afVBQbduZyz8qI_RwE2J3kEB3lGcFT5Q",
+          "mode": "list",
+          "cachedResultName": "แบบฟอร์มเบิกอุปกรณ์",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G5_uXBIjHi_afVBQbduZyz8qI_RwE2J3kEB3lGcFT5Q/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 375995973,
+          "mode": "list",
+          "cachedResultName": "การตอบแบบฟอร์ม 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G5_uXBIjHi_afVBQbduZyz8qI_RwE2J3kEB3lGcFT5Q/edit#gid=375995973"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -128,
+        -16
+      ],
+      "id": "e00534e6-a4ce-4f7f-8833-4bf2fec5f8df",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "uWaVbuUycjslzwN9",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        288,
+        -16
+      ],
+      "id": "f5ce6c8a-d7f7-441c-9093-f69accc71f04",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst output = [];\n\nfor (const item of items) {\n  const data = item.json;\n  var name = '';\n  var department = '';\n  var equipment = '';\n  var quantity = '';\n  var date = '';\n\n  for (const key of Object.keys(data)) {\n    const k = key.trim();\n    if (k.includes('นามสกุล')) name = data[key];\n    if (k.includes('แผนก')) department = data[key];\n    if (k.includes('อุปกรณ์')) equipment = data[key];\n    if (k.includes('จำนวน')) quantity = data[key];\n    if (k.includes('วันที่')) date = data[key];\n  }\n\n  output.push({\n    json: {\n      name: name,\n      department: department,\n      equipment: equipment,\n      quantity: quantity,\n      date: date\n    }\n  });\n}\n\nreturn output;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        80,
+        -16
+      ],
+      "id": "e3b3af25-e813-4e82-bfb4-7feb356230e2",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d82512c8-bcd4-4159-b82a-50ee5c3467c7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c44164fd2f99622bbc53b3ae198519984cd563b795d785040568f68f645483c1"
+  },
+  "id": "2onHitwIS6KJnwrI",
+  "tags": []
+}

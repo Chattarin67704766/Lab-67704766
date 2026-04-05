@@ -1,0 +1,102 @@
+{
+  "name": "Workflow 1 - Google Sheets to Gmail",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": ""
+        },
+        "event": "anyUpdate"
+      },
+      "id": "google-sheets-trigger",
+      "name": "Google Sheets Trigger",
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [250, 300],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": ""
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// จัดรูปแบบข้อมูลการเบิกอุปกรณ์สำหรับส่ง email\nconst items = $input.all();\nconst output = [];\n\nfor (const item of items) {\n  const data = item.json;\n  \n  const name = data['ชื่อ – นามสกุล ผู้ขอเบิก'] || data['ชื่อ - นามสกุล ผู้ขอเบิก'] || '';\n  const department = data['แผนก'] || '';\n  const equipment = data['รายชื่ออุปกรณ์'] || '';\n  const quantity = data['จำนวนที่เบิก'] || '';\n  const date = data['วันที่เบิก'] || data['Timestamp'] || '';\n  \n  const emailBody = `\n    <h2>แจ้งเตือนการเบิกอุปกรณ์ใหม่</h2>\n    <table border=\"1\" cellpadding=\"8\" cellspacing=\"0\" style=\"border-collapse: collapse;\">\n      <tr><th style=\"background-color: #4CAF50; color: white;\">รายการ</th><th style=\"background-color: #4CAF50; color: white;\">รายละเอียด</th></tr>\n      <tr><td><strong>ชื่อ-นามสกุล ผู้เบิก</strong></td><td>${name}</td></tr>\n      <tr><td><strong>แผนก</strong></td><td>${department}</td></tr>\n      <tr><td><strong>รายการอุปกรณ์</strong></td><td>${equipment}</td></tr>\n      <tr><td><strong>จำนวน</strong></td><td>${quantity}</td></tr>\n      <tr><td><strong>วันที่เบิก</strong></td><td>${date}</td></tr>\n    </table>\n    <br>\n    <p>ระบบแจ้งเตือนอัตโนมัติ โดย n8n</p>\n  `;\n  \n  output.push({\n    json: {\n      subject: `แจ้งเตือนการเบิกอุปกรณ์ - ${name} (${department})`,\n      body: emailBody,\n      name: name,\n      department: department,\n      equipment: equipment,\n      quantity: quantity,\n      date: date\n    }\n  });\n}\n\nreturn output;"
+      },
+      "id": "code-in-javascript",
+      "name": "Code in JavaScript",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "sendTo": "Chainnx04@gmail.com",
+        "subject": "={{ $json.subject }}",
+        "message": "={{ $json.body }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "send-email",
+      "name": "Send a message",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [750, 300],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "",
+          "name": ""
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0
+}
